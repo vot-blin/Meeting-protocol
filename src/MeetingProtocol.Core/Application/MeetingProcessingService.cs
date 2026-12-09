@@ -1,4 +1,5 @@
-﻿using MeetingProtocol.Core.Domain;
+﻿using System.IO;
+using MeetingProtocol.Core.Domain;
 using MeetingProtocol.Core.Interfaces;
 using MeetingProtocol.Core.Models;
 
@@ -20,7 +21,15 @@ public class MeetingProcessingService
     public async Task<Meeting> ProcessAsync(string filePath, string title,
         IProgress<string> progress, CancellationToken ct)
     {
-        var meeting = new Meeting { Title = title, SourceFilePath = filePath };
+        var meeting = new Meeting { Title = string.IsNullOrWhiteSpace(title) ? "Новая встреча" : title, SourceFilePath = filePath };
+
+        // Предварительная проверка внешних зависимостей (модель Whisper, Ollama)
+        if (!_media.IsAvailable())
+            throw new InvalidOperationException("FFmpeg не найден. Установите FFmpeg и укажите путь в appsettings.json.");
+        if (!_asr.IsModelAvailable())
+            throw new FileNotFoundException("Модель Whisper не найдена. Скачайте ggml-модель и укажите путь в appsettings.json.");
+        await _llm.EnsureAvailableAsync(ct);
+
         await _repo.AddAsync(meeting, ct);
         try
         {
@@ -97,7 +106,8 @@ public class MeetingProcessingService
     private static string Norm(string s) => new string(s.ToLowerInvariant()
         .Where(char.IsLetterOrDigit).ToArray());
 
-    private static void Deduplicate(Meeting m)
+    /// <summary>Убирает дубликаты тем/решений/поручений, возникшие из-за перекрывающихся чанков.</summary>
+    public static void Deduplicate(Meeting m)
     {
         m.Topics = m.Topics.GroupBy(t => Norm(t.Title)).Select(g => g.First()).ToList();
         m.Decisions = m.Decisions.GroupBy(d => Norm(d.Content)).Select(g => g.First()).ToList();

@@ -10,6 +10,8 @@ public class WhisperSpeechRecognitionService : ISpeechRecognitionService
     private readonly string _modelPath;
     public WhisperSpeechRecognitionService(string modelPath) => _modelPath = modelPath;
 
+    public bool IsModelAvailable() => File.Exists(_modelPath);
+
     public async Task<List<TranscriptSegment>> TranscribeAsync(string wavPath, string language, CancellationToken ct)
     {
         if (!File.Exists(_modelPath)) throw new FileNotFoundException("Модель Whisper не найдена", _modelPath);

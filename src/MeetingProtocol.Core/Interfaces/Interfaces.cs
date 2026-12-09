@@ -5,16 +5,22 @@ namespace MeetingProtocol.Core.Interfaces;
 
 public interface IMediaProcessingService
 {
+    /// <summary>Проверяет доступность FFmpeg.</summary>
+    bool IsAvailable();
     Task<string> ExtractAudioAsync(string sourcePath, string outputDir, CancellationToken ct);
 }
 
 public interface ISpeechRecognitionService
 {
+    /// <summary>Проверяет наличие файла ggml-модели на диске.</summary>
+    bool IsModelAvailable();
     Task<List<TranscriptSegment>> TranscribeAsync(string wavPath, string language, CancellationToken ct);
 }
 
 public interface ILlmProtocolService
 {
+    /// <summary>Проверяет доступность LLM-сервера перед началом обработки.</summary>
+    Task EnsureAvailableAsync(CancellationToken ct);
     Task<ChunkAnalysis> AnalyzeChunkAsync(TranscriptChunk chunk, CancellationToken ct);
     Task<string> SummarizeAsync(IReadOnlyList<TopicDto> topics, IReadOnlyList<string> decisions, CancellationToken ct);
 }

@@ -10,6 +10,22 @@ public class FFmpegMediaProcessingService : IMediaProcessingService
     private readonly string _ffmpegPath;
     public FFmpegMediaProcessingService(string ffmpegPath = "ffmpeg") => _ffmpegPath = ffmpegPath;
 
+    public bool IsAvailable()
+    {
+        if (Path.IsPathRooted(_ffmpegPath)) return File.Exists(_ffmpegPath);
+        // Поиск исполняемого файла в PATH (Windows: where, Linux/macOS: which)
+        var finder = OperatingSystem.IsWindows() ? "where" : "which";
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo(finder, _ffmpegPath)
+            { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true });
+            if (p == null) return false;
+            p.WaitForExit(3000);
+            return p.ExitCode == 0;
+        }
+        catch { return false; }
+    }
+
     public async Task<string> ExtractAudioAsync(string sourcePath, string outputDir, CancellationToken ct)
     {
         if (!File.Exists(sourcePath)) throw new FileNotFoundException("Файл не найден", sourcePath);

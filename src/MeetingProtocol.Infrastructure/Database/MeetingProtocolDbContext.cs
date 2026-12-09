@@ -32,5 +32,10 @@ public class MeetingProtocolDbContext : DbContext
         b.Entity<ProtocolDecision>().ToTable("protocol_decisions");
         b.Entity<ActionItem>().ToTable("action_items");
         b.Entity<ProcessingLog>().ToTable("processing_logs");
+
+        // Индексы для типовых запросов (история встреч, сегменты встречи)
+        b.Entity<Meeting>().HasIndex(x => x.CreatedAt);
+        b.Entity<TranscriptSegment>().HasIndex(x => x.MeetingId);
+        b.Entity<ProcessingLog>().HasIndex(x => x.MeetingId);
     }
 }

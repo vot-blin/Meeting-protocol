@@ -28,19 +28,43 @@ public class OllamaLlmProtocolService : ILlmProtocolService
         priority: low, medium, high или null. Пиши на русском языке.
         """;
 
+    /// <summary>Проверяет доступность сервера Ollama перед началом обработки.</summary>
+    public async Task EnsureAvailableAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var resp = await _http.GetAsync("/api/tags", ct);
+            resp.EnsureSuccessStatusCode();
+        }
+        catch (HttpRequestException)
+        {
+            throw new InvalidOperationException(
+                $"Ollama недоступен по адресу {_http.BaseAddress}. Проверьте, что сервер запущен (ollama serve).");
+        }
+    }
+
     public async Task<ChunkAnalysis> AnalyzeChunkAsync(TranscriptChunk chunk, CancellationToken ct)
     {
         for (int attempt = 1; attempt <= 3; attempt++)
         {
-            var json = await ChatAsync(ChunkPrompt, chunk.Text, "json", ct);
+            var raw = await ChatAsync(ChunkPrompt, chunk.Text, "json", ct);
             try
             {
-                var res = JsonSerializer.Deserialize<ChunkAnalysis>(json);
+                var res = JsonSerializer.Deserialize<ChunkAnalysis>(ExtractJson(raw));
                 if (res != null) return res;
             }
             catch (JsonException) { /* повтор запроса */ }
         }
         throw new InvalidOperationException($"LLM не вернул корректный JSON для фрагмента {chunk.Index}");
+    }
+
+    /// <summary>Вырезает JSON-объект из ответа модели (LLM может добавить текст или ``` блоки).</summary>
+    public static string ExtractJson(string raw)
+    {
+        int start = raw.IndexOf('{');
+        int end = raw.LastIndexOf('}');
+        if (start >= 0 && end > start) return raw[start..(end + 1)];
+        return raw;
     }
 
     public async Task<string> SummarizeAsync(IReadOnlyList<TopicDto> topics,

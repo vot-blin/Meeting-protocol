@@ -34,6 +34,22 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<ISpeechRecognitionService>(), sp.GetRequiredService<ILlmProtocolService>(),
             cfg["Paths:Storage"]!));
         sc.AddSingleton<MarkdownProtocolExporter>();
+        sc.AddSingleton<DocxProtocolExporter>();
         Services = sc.BuildServiceProvider();
+
+        try
+        {
+            using var scope = Services.CreateScope();
+            var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<MeetingProtocolDbContext>>();
+            using var db = factory.CreateDbContext();
+            if (db.Database.GetMigrations().Any())
+                db.Database.Migrate();
+            else
+                db.Database.EnsureCreated();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("Инициализация БД не выполнена: " + ex.Message);
+        }
     }
 }

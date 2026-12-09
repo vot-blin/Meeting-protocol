@@ -19,9 +19,12 @@ public class MarkdownProtocolExporter
         sb.AppendLine("\n## Поручения\n");
         sb.AppendLine("| Задача | Ответственный | Срок | Приоритет |\n|---|---|---|---|");
         foreach (var a in m.ActionItems)
-            sb.AppendLine($"| {a.Description} | {a.Assignee ?? "—"} | {a.DueDate ?? "—"} | {a.Priority ?? "—"} |");
+            sb.AppendLine($"| {Esc(a.Description)} | {Esc(a.Assignee ?? "—")} | {Esc(a.DueDate ?? "—")} | {Esc(a.Priority ?? "—")} |");
         return sb.ToString();
     }
+
+    /// <summary>Экранирует символы, ломающие markdown-таблицы и переносы строк.</summary>
+    internal static string Esc(string s) => s.Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ");
 
     private static string Fmt(double s) => TimeSpan.FromSeconds(s).ToString(@"hh\:mm\:ss");
 

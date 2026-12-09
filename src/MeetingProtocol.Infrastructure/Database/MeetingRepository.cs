@@ -34,13 +34,11 @@ public class MeetingRepository : IMeetingRepository
     public async Task SaveAsync(Meeting m, CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
-        var existing = await db.Meetings.FindAsync(new object[] { m.Id }, ct);
-        if (existing == null) return;
 
-        db.Entry(existing).CurrentValues.SetValues(m);
-
-        if (m.Segments.Count > 0 && !await db.TranscriptSegments.AnyAsync(s => s.MeetingId == m.Id, ct))
-            db.TranscriptSegments.AddRange(m.Segments.Select(s => { s.Id = 0; return s; }));
+        // Отсоединённые дочерние сущности помечаем как изменённые/новые явно,
+        // иначе EF их не сохранит (SaveChanges "в середине" конвейера).
+        foreach (var s in m.Segments)
+            db.Entry(s).State = s.Id == 0 ? EntityState.Added : EntityState.Modified;
 
         if (m.Status == MeetingStatus.ProtocolReady)
         {
@@ -50,6 +48,17 @@ public class MeetingRepository : IMeetingRepository
             db.ProtocolTopics.AddRange(m.Topics.Select(x => { x.Id = 0; return x; }));
             db.ProtocolDecisions.AddRange(m.Decisions.Select(x => { x.Id = 0; return x; }));
             db.ActionItems.AddRange(m.ActionItems.Select(x => { x.Id = 0; return x; }));
+        }
+
+        var existing = await db.Meetings.FindAsync(new object[] { m.Id }, ct);
+        if (existing == null)
+        {
+            db.Meetings.Attach(m);
+            db.Entry(m).State = EntityState.Modified;
+        }
+        else
+        {
+            db.Entry(existing).CurrentValues.SetValues(m);
         }
         await db.SaveChangesAsync(ct);
     }
