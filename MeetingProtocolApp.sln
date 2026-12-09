@@ -1,0 +1,47 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37314.3
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeetingProtocolApp", "src\MeetingProtocolApp\MeetingProtocolApp.csproj", "{889CEB64-A454-4468-8FBC-9DA3390BD9CB}"
+	ProjectSection(ProjectDependencies) = postProject
+		{25FEF360-F425-4C16-97BC-CE3687268AA8} = {25FEF360-F425-4C16-97BC-CE3687268AA8}
+		{C29691A6-D9C8-4894-891A-994A9F21794E} = {C29691A6-D9C8-4894-891A-994A9F21794E}
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeetingProtocol.Core", "src\MeetingProtocol.Core\MeetingProtocol.Core.csproj", "{25FEF360-F425-4C16-97BC-CE3687268AA8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeetingProtocol.Infrastructure", "src\MeetingProtocol.Infrastructure\MeetingProtocol.Infrastructure.csproj", "{C29691A6-D9C8-4894-891A-994A9F21794E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeetingProtocol.Tests", "tests\MeetingProtocol.Tests\MeetingProtocol.Tests.csproj", "{49CF98FD-1778-42A0-8089-BBB4C1E3F792}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{889CEB64-A454-4468-8FBC-9DA3390BD9CB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{889CEB64-A454-4468-8FBC-9DA3390BD9CB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{889CEB64-A454-4468-8FBC-9DA3390BD9CB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{889CEB64-A454-4468-8FBC-9DA3390BD9CB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{25FEF360-F425-4C16-97BC-CE3687268AA8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{25FEF360-F425-4C16-97BC-CE3687268AA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{25FEF360-F425-4C16-97BC-CE3687268AA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{25FEF360-F425-4C16-97BC-CE3687268AA8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C29691A6-D9C8-4894-891A-994A9F21794E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C29691A6-D9C8-4894-891A-994A9F21794E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C29691A6-D9C8-4894-891A-994A9F21794E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C29691A6-D9C8-4894-891A-994A9F21794E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49CF98FD-1778-42A0-8089-BBB4C1E3F792}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49CF98FD-1778-42A0-8089-BBB4C1E3F792}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49CF98FD-1778-42A0-8089-BBB4C1E3F792}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49CF98FD-1778-42A0-8089-BBB4C1E3F792}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2E091F80-8C33-45C4-84EC-A05784492449}
+	EndGlobalSection
+EndGlobal

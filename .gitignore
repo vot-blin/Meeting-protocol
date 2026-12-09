@@ -1,0 +1,17 @@
+# Модели Whisper (большие файлы)
+models/
+
+# Рабочие данные приложения
+storage/
+
+# Сборка
+bin/
+obj/
+
+# Visual Studio
+*.user
+*.suo
+.vs/
+
+# Локальные настройки
+appsettings.Development.json
