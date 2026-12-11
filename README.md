@@ -20,7 +20,8 @@ MeetingProtocolApp.sln
 ├── src/MeetingProtocol.Core           # Домен, интерфейсы, бизнес-логика (без внешних зависимостей)
 │   ├── Domain/                        # Meeting, TranscriptSegment, ProtocolTopic, ActionItem, ...
 │   ├── Application/                   # MeetingProcessingService (оркестрация), TranscriptChunker
-│   └── Interfaces/                    # IMeetingRepository, ISpeechRecognitionService, ILlmProtocolService, ...
+│   ├── Interfaces/                    # IMeetingRepository, ISpeechRecognitionService, ILlmProtocolService, ...
+|	└── Models/                        # ProtocolModels(ChunkAnalysis, TopicDto...)
 ├── src/MeetingProtocol.Infrastructure # Реализации: EF Core + PostgreSQL, Whisper.net, FFmpeg, Ollama, экспортеры
 ├── src/MeetingProtocolApp             # WinUI 3 UI (MainWindow), DI, конфигурация
 └── tests/MeetingProtocol.Tests        # xUnit: юнит-тесты чанкера и инфраструктуры
