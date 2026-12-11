@@ -9,12 +9,31 @@ namespace MeetingProtocol.Infrastructure.Export;
 /// <summary>Экспорт протокола встречи в формат DOCX (Open XML).</summary>
 public class DocxProtocolExporter
 {
-    public async Task<string> ExportAsync(Meeting m, string path)
+    public Task<string> ExportAsync(Meeting m, string path)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        await using var fs = File.Create(path);
-        Build(m, fs);
-        return path;
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+        // Пишем во временный файл и полностью закрываем (flush + dispose) ДО перемещения,
+        // иначе файл может остаться нулевым/повреждённым.
+        var tmp = path + ".tmp";
+        try
+        {
+            using (var fs = File.Create(tmp))
+                Build(m, fs); // dispose внутри Build корректно закрывает пакет OpenXML
+
+            if (new FileInfo(tmp).Length == 0)
+                throw new IOException("DOCX exporter produced an empty file.");
+
+            if (File.Exists(path)) File.Delete(path);
+            File.Move(tmp, path);
+            return Task.FromResult(path);
+        }
+        catch
+        {
+            if (File.Exists(tmp)) { try { File.Delete(tmp); } catch { /* ignore */ } }
+            throw;
+        }
     }
 
     public void Build(Meeting m, Stream stream)

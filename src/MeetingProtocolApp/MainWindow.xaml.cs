@@ -37,12 +37,18 @@ public partial class MainWindow : Window
 
         SetBusy(true);
         _cts = new CancellationTokenSource();
-        var progress = new Progress<string>(s => StatusText.Text = s);
+        // Progress<T> захватывает SynchronizationContext только если создан в UI-потоке.
+        // Создаём через Dispatcher и обновляем статус тоже через Dispatcher —
+        // это исключает InvalidOperationException про доступ к объекту из другого потока.
+        var dispatcher = Dispatcher;
+        var progress = await dispatcher.InvokeAsync(() =>
+            new Progress<string>(s => dispatcher.InvokeAsync(() => StatusText.Text = s)));
+        var title = TitleBox.Text; // читаем с элемента в UI-потоке до запуска фоновой задачи
         try
         {
             // Правильное делегирование: Task.Run внутри awaits, а не await над вложенной Task
             _current = await Task.Run(() =>
-                _processing.ProcessAsync(dlg.FileName, TitleBox.Text, progress, _cts.Token),
+                _processing.ProcessAsync(dlg.FileName, title, progress, _cts.Token),
                 _cts.Token);
             ResultBox.Text = _mdExporter.Build(_current);
             StatusText.Text = "Готово";
