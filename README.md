@@ -45,7 +45,7 @@ MeetingProtocolApp.sln
 ## Требования
 
 - Windows 10/11 (net8.0-windows), .NET 8 SDK
-- [PostgreSQL](https://www.postgresql.org/) 14+
+- [PostgreSQL](https://www.postgresql.org/) 16
 - [FFmpeg](https://ffmpeg.org/) в PATH или указанный в конфигурации
 - [Ollama](https://ollama.com/) с загруженной моделью (по умолчанию `llama3.1`)
 - GGML-модель Whisper (например, `ggml-medium.bin`) в папке `models/`
